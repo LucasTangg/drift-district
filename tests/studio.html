@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel=stylesheet href="./fonts.css"><title>Drift District • Workshop</title>
+<style>body{margin:0;overflow:hidden;background:#13151a;color:#fff}canvas{touch-action:none}pre{position:absolute;top:10px;left:20px;font:600 14px Barlow}</style>
+<script type=importmap>{"imports":{"three/webgpu":"./vendor/three.webgpu.js","three/tsl":"./vendor/three.tsl.js"}}</script></head>
+<body><canvas></canvas><pre>Workshop</pre>
+<script type=module>
+import {T,makeRenderer} from './src/graphics.js'
+import {Orbit} from './src/camera.js'
+import {makeWorkshop} from './src/workshop.js'
+import {cars} from './src/roster.js'
+import {CarModel,carData} from './src/vehicle.js'
+import {buildFor} from './src/power.js'
+import {Film} from './src/film.js'
+import {bloom} from './vendor/BloomNode.js'
+import {pass} from './vendor/three.tsl.js'
+const canvas=document.querySelector('canvas'),params=new URLSearchParams(location.search)
+const renderer=await makeRenderer(canvas),scene=new T.Scene(),cam=new T.PerspectiveCamera(31,innerWidth/innerHeight,.023,100)
+const c=cars[Number(params.get('c'))],b=buildFor(c)
+await Promise.all([document.fonts.load('italic 900 60px "Barlow Condensed"'),document.fonts.load('700 34px "Barlow Condensed"')])
+const garage=makeWorkshop(scene,{quality:params.has('eco')?0:2});garage.update()
+const model=new CarModel(await carData(c.id),c,b);scene.add(model.root)
+const orbit=new Orbit(cam,canvas,()=>true);orbit.lift=-.066;orbit.update(0,true)
+const pipeline=new Film(renderer,scene,cam,2,true)
+onresize=()=>renderer.setSize(innerWidth,innerHeight);onresize()
+renderer.toneMappingExposure=.788
+let last=performance.now(),n=0,t=last
+renderer.setAnimationLoop(now=>{
+ orbit.update(Math.min(.05,(now-last)/1000));last=now
+ if(params.has('eco'))renderer.render(scene,cam);else pipeline.render()
+ if(++n&&now-t>800){
+  document.querySelector('pre').textContent=Math.round(n*1000/(now-t))+' FPS · '+renderer.info.render.drawCalls+' draws'
+  n=0;t=now
+ }
+})
+</script></body></html>

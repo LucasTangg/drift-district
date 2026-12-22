@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Drift District · Shot review</title><style>
+html,body{background:#12161b;color:#ffce42;font:14px system-ui;margin:0}
+iframe{border:0;transform-origin:top left;width:1280px;height:720px}
+#fit{overflow:hidden;margin:0 auto}#tray{padding:6px}
+button,select,input{border:1px solid #656975;font-size:13px;background:#242c36;color:#eee;padding:6px;margin:3px}input{width:68px}
+label{display:inline-block}p{padding-left:16px}
+</style></head><body>
+<div id="fit"><iframe title="Game preview" allow="autoplay;gamepad"></iframe></div>
+<div id="tray">Preparing the workshop…</div><p id="report"></p>
+<script>
+const frame=document.querySelector('iframe')
+function fit(){
+ const scale=Math.min(innerWidth/1280,(innerHeight-174)/720)
+ frame.style.transform='scale('+scale+')'
+ document.querySelector('#fit').style.height=720*scale+'px'
+ document.querySelector('#fit').style.width=1280*scale+'px'
+}
+onresize=fit;fit();frame.src='/scene'+location.search
+</script></body></html>

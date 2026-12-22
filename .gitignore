@@ -1,0 +1,17 @@
+dist/
+node_modules/
+.DS_Store
+__pycache__/
+*.blend[0-9]*
+*.log
+.test/
+*.mp4
+*.zip
+*.webm
+.sites-runtime/
+
+.openai/
+.sites-checkout*/
+.env
+.env.*
+art/*.blend

@@ -1,0 +1,40 @@
+@font-face{font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/b500.woff2) format('woff2');}
+@font-face{font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./fonts/b600.woff2) format('woff2');}
+@font-face{font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/b700.woff2) format('woff2');}
+@font-face{font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./fonts/b800.woff2) format('woff2');}
+@font-face{font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+  src: url(./fonts/bc800.woff2) format('woff2');}
+@font-face{font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+  src: url(./fonts/bc900.woff2) format('woff2');}
+@font-face{font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./fonts/bc600.woff2) format('woff2');}
+@font-face{font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/bc700.woff2) format('woff2');}

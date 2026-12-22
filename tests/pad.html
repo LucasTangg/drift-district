@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>District • Test pad</title>
+<style>body{margin:0;background:#14161a;color:white;overflow:hidden}canvas{width:100%;height:100%}#read{position:absolute;top:4px;left:20px;font:16px monospace;text-shadow:1px 1px 3px black;white-space:pre}button{padding:10px;color:white;border:1px solid #fff6;background:#151519}</style>
+<canvas></canvas><pre id="read">Loading</pre><div style="position:absolute;bottom:16px;left:16px"><button id="inspect">Orbit</button><button id="drive">Drive</button><button id="flick">Test drift</button><button id="rear">Rear</button><button id="side">Profile</button></div>
+<script type=module>
+import {T,vec,sunlight,environment,makeRenderer} from './src/graphics.js'
+import {cars} from './src/roster.js'
+import {Vehicle,STEP} from './src/physics.js'
+import {CarModel,carData} from './src/vehicle.js'
+import {buildFor} from './src/power.js'
+import {pad} from './src/pad.js'
+const args=new URLSearchParams(location.search)
+const c=cars.find(c=>c.id===args.get('car'))||cars[0],b=buildFor(c),v=new Vehicle(c,b)
+const model=new CarModel(await carData(c.id,Number(args.get('lod'))),c,b)
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,innerWidth/innerHeight,.035,480)
+const renderer=await makeRenderer(document.querySelector('canvas'))
+function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+resize();window.onresize=resize
+renderer.toneMappingExposure=.81;scene.environment=environment(false);scene.background=new T.Color(0xc5dbe8)
+scene.add(new T.HemisphereLight(0xc6e2ff,0xf7ceac,1.1))
+const sun=sunlight(scene,-7,9,-4,2.56)
+pad(scene)
+scene.add(model.root)
+let orbit=.89,alt=.192,d=6.12,mode=0,last=performance.now(),acc=0,n=0,hz=0,stamp=last
+let keys={}
+window.onkeydown=e=>{keys[e.code]=1;if(e.code==='KeyR')v.reset()}
+window.onkeyup=e=>keys[e.code]=0
+window.onpointermove=e=>{if(e.buttons){orbit-=e.movementX*.009;alt=Math.max(.024,Math.min(1.48,alt+e.movementY*.005))}}
+window.onwheel=e=>d=Math.max(1.44,Math.min(13,d+e.deltaY*.004))
+document.querySelector('#inspect').onclick=()=>{orbit=.89;alt=.23;mode=0;v.reset()}
+document.querySelector('#rear').onclick=()=>{mode=0;v.reset();orbit=2.49}
+document.querySelector('#side').onclick=()=>{mode=0;v.reset();orbit=1.57;alt=.06}
+document.querySelector('#drive').onclick=()=>{v.reset();mode=1}
+document.querySelector('#flick').onclick=()=>{v.reset();mode=2}
+renderer.setAnimationLoop((now)=>{
+ let dt=Math.min(.08,(now-last)/1000);last=now
+ if(mode){
+   acc+=dt
+   while(acc>=STEP){
+    const t=v.time
+    v.step(mode===2?{throttle:t<9?1:0,steer:t>3.7&&t<8?1:0,hand:t>3.7&&t<4?1:0}:{throttle:keys.KeyW||0,brake:keys.KeyS||0,hand:keys.Space||0,clutch:keys.ShiftLeft||0,steer:(keys.KeyD||0)-(keys.KeyA||0)})
+    if(v.time>11&&mode===2||Math.max(Math.abs(v.x),Math.abs(v.z))>85)v.reset()
+    acc-=STEP
+   }
+   model.place(v)
+   const ch=v.yaw+v.beta*.68
+   cam.position.set(v.x-Math.sin(ch)*6.6,2.24,v.z+Math.cos(ch)*6.6)
+   cam.fov=58
+   cam.lookAt(v.x+Math.sin(ch)*2,1,v.z-Math.cos(ch)*2)
+ }else{
+   model.root.position.set(0,0,0);model.root.rotation.set(0,0,0);model.pose()
+   cam.fov=36;cam.position.set(-d*Math.sin(orbit)*Math.cos(alt),.64+d*Math.sin(alt),-d*Math.cos(orbit)*Math.cos(alt))
+   cam.lookAt(0,.612,0)
+ }
+ sun.position.set(v.x-7,9,v.z-4);sun.target.position.set(v.x,0,v.z)
+ cam.updateProjectionMatrix()
+ renderer.render(scene,cam)
+ if(++n&&now-stamp>500){hz=Math.round(n*1000/(now-stamp));stamp=now;n=0}
+ document.querySelector('#read').textContent=c.model+'  '+(renderer.backend.isWebGPUBackend?'WebGPU':'WebGL')+'   '+hz+' fps  '+renderer.info.render.drawCalls+' calls\n'+Math.round(v.kmh)+' km/h    '+v.gear+'   '+Math.round(v.rpm)+' rpm    '+Math.round(v.angle)+'°  '+Math.round(v.steer*57)+'° steer'
+})
+</script>
