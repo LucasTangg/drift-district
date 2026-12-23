@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+ <meta name="theme-color" content="#0a0c11">
+ <meta name="description" content="Build a drift car in the workshop, tune it on the dyno and take on the roads of Minato Bay. A 3D driving game in your browser.">
+ <title>Drift District</title>
+ <link rel="icon" href="./dd.svg" type="image/svg+xml">
+ <link rel="preload" href="./fonts/bc900.woff2" as="font" crossorigin>
+ <link rel="preload" href="./fonts/b700.woff2" as="font" crossorigin>
+ <link rel="stylesheet" href="./fonts.css"><link rel="stylesheet" href="./style.css">
+ <script type="importmap">{"imports":{"three/webgpu":"./vendor/three.webgpu.js","three/tsl":"./vendor/three.tsl.js"}}</script>
+</head>
+<body>
+ <main id="game">
+   <canvas id="screen" aria-label="Drift District 3D viewport. Drag to orbit the car. Use the wheel to zoom."></canvas>
+   <div id="overlay"></div>
+   <div id="modal"></div>
+   <div id="toast" role="status"></div>
+   <div id="splash"><div class="loadMark"><img width="90" height="52" src="./dd.svg" alt=""><strong>DRIFT DISTRICT</strong></div><div class="loadLine"></div><div id="loadingText">Opening workshop</div></div>
+ </main>
+ <script type="module" src="./src/main.js"></script>
+</body>
+</html>
